@@ -7,16 +7,24 @@ erDiagram
         varchar password_hash
         varchar role "teacher | student"
     }
-
+    COURSES {
+        int course_id PK
+        int teacher_id FK
+        varchar title
+    }
+    ENROLLMENTS {
+        int enrollment_id PK
+        int course_id FK
+        int student_id FK
+    }
     ASSIGNMENTS {
         int assignment_id PK
-        int teacher_id FK
+        int course_id FK
         varchar title
         text description
         timestamp due_date
         numeric max_score
     }
-
     SUBMISSIONS {
         int submission_id PK
         int assignment_id FK
@@ -25,7 +33,6 @@ erDiagram
         text content
         varchar status "submitted | checked | returned"
     }
-
     GRADES {
         int grade_id PK
         int submission_id FK,UK
@@ -34,14 +41,12 @@ erDiagram
         int graded_by FK
         timestamp graded_at
     }
-
     LESSONS {
         int lesson_id PK
-        int teacher_id FK
+        int course_id FK
         varchar topic
         date lesson_date
     }
-
     ATTENDANCE {
         int attendance_id PK
         int lesson_id FK
@@ -51,11 +56,15 @@ erDiagram
         timestamp marked_at
     }
 
-    USERS ||--o{ ASSIGNMENTS : "создаёт"
-    USERS ||--o{ SUBMISSIONS : "сдаёт"
-    USERS ||--o{ GRADES : "выставляет"
-    USERS ||--o{ LESSONS : "ведёт"
+    USERS ||--o{ COURSES : "ведёт (teacher)"
+    USERS ||--o{ ENROLLMENTS : "записан (student)"
+    COURSES ||--o{ ENROLLMENTS : "имеет"
+    COURSES ||--o{ ASSIGNMENTS : "содержит"
+    COURSES ||--o{ LESSONS : "содержит"
     ASSIGNMENTS ||--o{ SUBMISSIONS : "имеет"
+    USERS ||--o{ SUBMISSIONS : "сдаёт (student)"
     SUBMISSIONS ||--|| GRADES : "получает"
+    USERS ||--o{ GRADES : "выставляет (teacher)"
     LESSONS ||--o{ ATTENDANCE : "имеет"
+    USERS ||--o{ ATTENDANCE : "отмечает (teacher)"
 ```
