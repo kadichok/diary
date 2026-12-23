@@ -1,4 +1,4 @@
-# diary
+# CREATE DATABASE diary_db;
 -- ========== ПОЛЬЗОВАТЕЛИ ==========
 CREATE TABLE users (
     user_id       SERIAL PRIMARY KEY,
