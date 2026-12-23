@@ -1,4 +1,3 @@
-# CREATE DATABASE diary_db;
 -- ========== ПОЛЬЗОВАТЕЛИ ==========
 CREATE TABLE users (
     user_id       SERIAL PRIMARY KEY,
@@ -8,10 +7,25 @@ CREATE TABLE users (
     role          VARCHAR(20) NOT NULL CHECK (role IN ('teacher','student'))
 );
 
+-- ========== КУРСЫ ==========
+CREATE TABLE courses (
+    course_id  SERIAL PRIMARY KEY,
+    title      VARCHAR(200) NOT NULL,
+    teacher_id INT NOT NULL REFERENCES users(user_id)
+);
+
+-- ========== ЗАЧИСЛЕНИЕ НА КУРС ==========
+CREATE TABLE enrollments (
+    enrollment_id SERIAL PRIMARY KEY,
+    course_id     INT NOT NULL REFERENCES courses(course_id) ON DELETE CASCADE,
+    student_id    INT NOT NULL REFERENCES users(user_id),
+    UNIQUE (course_id, student_id)
+);
+
 -- ========== ЗАДАНИЯ ==========
 CREATE TABLE assignments (
     assignment_id SERIAL PRIMARY KEY,
-    teacher_id    INT NOT NULL REFERENCES users(user_id),
+    course_id     INT NOT NULL REFERENCES courses(course_id) ON DELETE CASCADE,
     title         VARCHAR(200) NOT NULL,
     description   TEXT,
     due_date      TIMESTAMP,
@@ -43,7 +57,7 @@ CREATE TABLE grades (
 -- ========== ЗАНЯТИЯ ==========
 CREATE TABLE lessons (
     lesson_id   SERIAL PRIMARY KEY,
-    teacher_id  INT NOT NULL REFERENCES users(user_id),
+    course_id   INT NOT NULL REFERENCES courses(course_id) ON DELETE CASCADE,
     topic       VARCHAR(200),
     lesson_date DATE NOT NULL
 );
@@ -61,7 +75,10 @@ CREATE TABLE attendance (
 );
 
 -- ========== ИНДЕКСЫ ПО FK ==========
+CREATE INDEX idx_courses_teacher     ON courses(teacher_id);
+CREATE INDEX idx_enrollments_student ON enrollments(student_id);
+CREATE INDEX idx_assignments_course  ON assignments(course_id);
 CREATE INDEX idx_submissions_student ON submissions(student_id);
 CREATE INDEX idx_submissions_assign  ON submissions(assignment_id);
+CREATE INDEX idx_lessons_course      ON lessons(course_id);
 CREATE INDEX idx_attendance_student  ON attendance(student_id);
-CREATE INDEX idx_lessons_teacher     ON lessons(teacher_id);
